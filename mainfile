@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>💌 Our Private Messages</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Helvetica', 'Arial', sans-serif;
+        }
+
+        body {
+            background: #faf0e6;  /* Warm cream background */
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e8d5b5;
+        }
+
+        .header h1 {
+            color: #8b5a2b;
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .header h1 i {
+            color: #ff6b6b;
+            margin: 0 10px;
+        }
+
+        .header p {
+            color: #b19474;
+            font-size: 1.1rem;
+        }
+
+        .message-count {
+            margin-top: 10px;
+            color: #8b5a2b;
+            font-size: 0.95rem;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e8d5b5;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b19474;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e8d5b5;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: #ff9f9f;
+        }
+
+        .search-btn {
+            background: #8b5a2b;
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover {
+            background: #6b431d;
+            transform: scale(1.02);
+        }
+
+        .clear-search {
+            background: #e8d5b5;
+            color: #8b5a2b;
+            border: none;
+            padding: 0 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .clear-search:hover {
+            background: #d4b894;
+        }
+
+        /* Messages Grid */
+        .messages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Message Card */
+        .message-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e8d5b5;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-card.locked {
+            background: linear-gradient(135deg, #f5e6d3, #f0dcc8);
+        }
+
+        .message-card.you {
+            border-left: 5px solid #4a90e2;
+        }
+
+        .message-card.girlfriend {
+            border-left: 5px solid #ff85a2;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .author {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .author.you {
+            color: #4a90e2;
+        }
+
+        .author.girlfriend {
+            color: #ff85a2;
+        }
+
+        .timestamp {
+            color: #b19474;
+            font-size: 0.8rem;
+        }
+
+        .lock-icon {
+            color: #8b5a2b;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .message-content {
+            flex: 1;
+            margin: 10px 0;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .message-content.locked-content {
+            filter: blur(4px);
+            user-select: none;
+            color: #8b5a2b;
+            font-style: italic;
+        }
+
+        .message-content.revealed {
+            color: #4a4a4a;
+            font-size: 1rem;
+        }
+
+        .message-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .btn-reveal {
+            background: #ff9f9f;
+            color: white;
+        }
+
+        .btn-reveal:hover {
+            background: #ff8585;
+            transform: translateY(-2px);
+        }
+
+        .btn-hide {
+            background: #e8d5b5;
+            color: #8b5a2b;
+        }
+
+        .btn-hide:hover {
+            background: #d4b894;
+        }
+
+        /* Post Message Section */
+        .post-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid #e8d5b5;
+        }
+
+        .post-section h3 {
+            color: #8b5a2b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #8b5a2b;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e8d5b5;
+            border-radius: 15px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #ff9f9f;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .post-btn {
+            background: #8b5a2b;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .post-btn:hover {
+            background: #6b431d;
+            transform: scale(1.02);
+        }
+
+        .post-btn:disabled {
+            background: #d4b894;
+            cursor: not-allowed;
+        }
+
+        /* Load More */
+        .load-more {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .load-more-btn {
+            background: none;
+            border: 2px dashed #e8d5b5;
+            padding: 15px 40px;
+            border-radius: 30px;
+            color: #8b5a2b;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .load-more-btn:hover {
+            background: #e8d5b5;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #b19474;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* No messages */
+        .no-messages {
+            text-align: center;
+            padding: 60px 20px;
+            color: #b19474;
+            grid-column: 1 / -1;
+        }
+
+        .no-messages i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+
+            .search-btn, .clear-search {
+                padding: 12px;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .messages-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .message-card {
+                min-height: 140px;
+            }
+
+            .btn {
+                padding: 10px;
+            }
+        }
+
+        /* Heart animation */
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .heart-animation {
+            animation: heartBeat 0.5s ease;
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-heart"></i>
+                Our Private Messages
+                <i class="fas fa-heart"></i>
+            </h1>
+            <p>Messages stay locked until you reveal them</p>
+            <div class="message-count" id="messageCount">Loading messages...</div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search messages or names...">
+            </div>
+            <button class="search-btn" id="searchBtn">
+                <i class="fas fa-search"></i> Search
+            </button>
+            <button class="clear-search" id="clearSearch" style="display: none;">
+                <i class="fas fa-times"></i> Clear
+            </button>
+        </div>
+
+        <!-- Messages Grid -->
+        <div class="messages-grid" id="messagesGrid"></div>
+
+        <!-- Load More -->
+        <div class="load-more" id="loadMoreContainer">
+            <button class="load-more-btn" id="loadMoreBtn">
+                <i class="fas fa-chevron-down"></i> Load More Messages
+            </button>
+        </div>
+
+        <!-- Post Message Section -->
+        <div class="post-section">
+            <h3>
+                <i class="fas fa-lock"></i>
+                Leave a Secret Message
+                <i class="fas fa-lock"></i>
+            </h3>
+            <div class="form-group">
+                <label>Your Name:</label>
+                <input type="text" id="authorName" placeholder="Enter your name" value="You">
+            </div>
+            <div class="form-group">
+                <label>Your Message:</label>
+                <textarea id="messageText" placeholder="Write something sweet..."></textarea>
+            </div>
+            <button class="post-btn" id="postBtn">
+                <i class="fas fa-lock"></i> Lock & Send Message
+            </button>
+            <div style="margin-top: 15px; color: #b19474; font-size: 0.9rem;">
+                <i class="fas fa-info-circle"></i> Your message will appear locked until revealed
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // IMPORTANT: PASTE YOUR GOOGLE APPS SCRIPT URL HERE
+        // ============================================
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxJRh9hrIeOMWjBghck9UY50ShPuCoqiqwDb-A34net-vgJcD4x-L22uGtXZcWYIvhioQ/exec';
+        
+        // ============================================
+        // Configuration
+        // ============================================
+        const MESSAGES_PER_PAGE = 12;
+        let allMessages = [];
+        let displayedMessages = [];
+        let currentPage = 1;
+        let revealedMessages = new Set(); // Track revealed message IDs
+        let searchActive = false;
+        let searchTerm = '';
+
+        // ============================================
+        // Load messages on page load
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMessages();
+            
+            // Load revealed state from localStorage
+            const saved = localStorage.getItem('revealedMessages');
+            if (saved) {
+                revealedMessages = new Set(JSON.parse(saved));
+            }
+        });
+
+        // ============================================
+        // Load messages from Google Sheets
+        // ============================================
+        async function loadMessages() {
+            showLoading();
+            
+            try {
+                const response = await fetch(`${APPS_SCRIPT_URL}?action=get`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    allMessages = data.messages.reverse(); // Newest first
+                    updateMessageCount();
+                    
+                    if (searchActive) {
+                        performSearch();
+                    } else {
+                        displayedMessages = allMessages;
+                        displayMessages();
+                    }
+                } else {
+                    showError('Failed to load messages');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Network error - check your Apps Script URL');
+            }
+            
+            hideLoading();
+        }
+
+        // ============================================
+        // Display messages
+        // ============================================
+        function displayMessages() {
+            const grid = document.getElementById('messagesGrid');
+            const start = 0;
+            const end = currentPage * MESSAGES_PER_PAGE;
+            const messagesToShow = displayedMessages.slice(0, end);
+            
+            if (messagesToShow.length === 0) {
+                grid.innerHTML = `
+                    <div class="no-messages">
+                        <i class="fas fa-envelope-open"></i>
+                        <p>No messages yet. Be the first to write something!</p>
+                    </div>
+                `;
+                document.getElementById('loadMoreContainer').style.display = 'none';
+                return;
+            }
+            
+            grid.innerHTML = messagesToShow.map(msg => createMessageCard(msg)).join('');
+            
+            // Hide load more if no more messages
+            if (end >= displayedMessages.length) {
+                document.getElementById('loadMoreContainer').style.display = 'none';
+            } else {
+                document.getElementById('loadMoreContainer').style.display = 'block';
+            }
+            
+            // Add event listeners to buttons
+            addButtonListeners();
+        }
+
+        // ============================================
+        // Create message card HTML
+        // ============================================
+        function createMessageCard(msg) {
+            const isRevealed = revealedMessages.has(msg.id);
+            const authorClass = msg.author.toLowerCase() === 'you' ? 'you' : 'girlfriend';
+            
+            return `
+                <div class="message-card ${isRevealed ? '' : 'locked'} ${authorClass}" data-id="${msg.id}">
+                    <div class="message-header">
+                        <span class="author ${authorClass}">
+                            <i class="fas fa-${authorClass === 'you' ? 'user' : 'heart'}"></i>
+                            ${msg.author}
+                        </span>
+                        <span class="timestamp">
+                            <i class="far fa-clock"></i> ${msg.date}
+                        </span>
+                    </div>
+                    
+                    ${!isRevealed ? '<div class="lock-icon"><i class="fas fa-lock"></i></div>' : ''}
+                    
+                    <div class="message-content ${isRevealed ? 'revealed' : 'locked-content'}">
+                        ${isRevealed ? msg.message : '🔒 Message is locked - click reveal to read'}
+                    </div>
+                    
+                    <div class="message-footer">
+                        ${!isRevealed ? 
+                            `<button class="btn btn-reveal" onclick="revealMessage('${msg.id}')">
+                                <i class="fas fa-unlock-alt"></i> Reveal
+                            </button>` : 
+                            `<button class="btn btn-hide" onclick="hideMessage('${msg.id}')">
+                                <i class="fas fa-lock"></i> Hide
+                            </button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // Reveal message
+        // ============================================
+        window.revealMessage = function(id) {
+            revealedMessages.add(id);
+            localStorage.setItem('revealedMessages', JSON.stringify([...revealedMessages]));
+            
+            // Add heart animation
+            const card = document.querySelector(`[data-id="${id}"]`);
+            if (card) {
+                card.classList.add('heart-animation');
+                setTimeout(() => card.classList.remove('heart-animation'), 500);
+            }
+            
+            // Refresh display
+            displayMessages();
+        }
+
+        // ============================================
+        // Hide message
+        // ============================================
+        window.hideMessage = function(id) {
+            revealedMessages.delete(id);
+            localStorage.setItem('revealedMessages', JSON.stringify([...revealedMessages]));
+            displayMessages();
+        }
+
+        // ============================================
+        // Add button listeners
+        // ============================================
+        function addButtonListeners() {
+            // Any dynamic button listeners can go here
+        }
+
+        // ============================================
+        // Post new message
+        // ============================================
+        document.getElementById('postBtn').addEventListener('click', async () => {
+            const author = document.getElementById('authorName').value.trim() || 'Anonymous';
+            const message = document.getElementById('messageText').value.trim();
+            
+            if (!message) {
+                alert('Please write a message!');
+                return;
+            }
+            
+            const btn = document.getElementById('postBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        action: 'post',
+                        author: author,
+                        message: message
+                    })
+                });
+                
+                // Clear form
+                document.getElementById('messageText').value = '';
+                
+                // Show success
+                alert('Message sent! It will appear after refresh.');
+                
+                // Reload messages
+                setTimeout(() => loadMessages(), 1000);
+                
+            } catch (error) {
+                alert('Failed to send message. Check your connection.');
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-lock"></i> Lock & Send Message';
+            }
+        });
+
+        // ============================================
+        // Search functionality
+        // ============================================
+        document.getElementById('searchBtn').addEventListener('click', performSearch);
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+        
+        document.getElementById('clearSearch').addEventListener('click', () => {
+            document.getElementById('searchInput').value = '';
+            searchActive = false;
+            searchTerm = '';
+            displayedMessages = allMessages;
+            currentPage = 1;
+            displayMessages();
+            document.getElementById('clearSearch').style.display = 'none';
+        });
+
+        async function performSearch() {
+            const term = document.getElementById('searchInput').value.trim();
+            if (!term) return;
+            
+            searchActive = true;
+            searchTerm = term;
+            currentPage = 1;
+            
+            showLoading();
+            
+            try {
+                const response = await fetch(`${APPS_SCRIPT_URL}?action=search&term=${encodeURIComponent(term)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayedMessages = data.messages;
+                    displayMessages();
+                    document.getElementById('clearSearch').style.display = 'block';
+                    updateMessageCount(true);
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+            
+            hideLoading();
+        }
+
+        // ============================================
+        // Load more messages
+        // ============================================
+        document.getElementById('loadMoreBtn').addEventListener('click', () => {
+            currentPage++;
+            displayMessages();
+        });
+
+        // ============================================
+        // Helper functions
+        // ============================================
+        function showLoading() {
+            document.getElementById('messagesGrid').innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading messages...
+                </div>
+            `;
+        }
+
+        function hideLoading() {
+            // Loading removed by displayMessages
+        }
+
+        function showError(msg) {
+            document.getElementById('messagesGrid').innerHTML = `
+                <div class="no-messages">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>${msg}</p>
+                </div>
+            `;
+        }
+
+        function updateMessageCount(search = false) {
+            const count = search ? displayedMessages.length : allMessages.length;
+            const text = search ? 
+                `Found ${count} message${count !== 1 ? 's' : ''}` :
+                `${count} total message${count !== 1 ? 's' : ''}`;
+            document.getElementById('messageCount').textContent = text;
+        }
+    </script>
+</body>
+</html>
